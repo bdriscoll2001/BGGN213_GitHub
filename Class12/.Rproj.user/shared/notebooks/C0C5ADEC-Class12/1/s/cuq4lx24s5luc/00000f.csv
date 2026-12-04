@@ -1,0 +1,3 @@
+"0","ggplot(meancounts)+"
+"0","  aes(log(control.means), log(treated.means)) +"
+"0","  geom_point(alpha=0.2)"

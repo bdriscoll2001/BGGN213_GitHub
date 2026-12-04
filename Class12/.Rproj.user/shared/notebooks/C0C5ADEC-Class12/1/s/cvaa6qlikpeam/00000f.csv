@@ -1,0 +1,1 @@
+"0","dds <- DESeqDataSetFromMatrix(countData = counts, colData = metadata, design = ~dex)"

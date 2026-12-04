@@ -1,0 +1,274 @@
+---
+title: "Class 12"
+author: "Bellana Driscoll: 200477752"
+format: pdf
+---
+
+## Background
+
+T5he data for this hands-on session comes from a published RNA-seq experiment where airway smoth muscle cells (ASMs) were treated with dexamethasone (dex), a synthetic glucorticoid steroid with anti-inflammatory effects. 
+
+## Data Import
+
+```{r}
+counts <- read.csv("airway_scaledcounts.csv", row.names=1)
+metadata <- read.csv("airway_metadata.csv", row.names=1)
+```
+
+```{r}
+nrow(counts)
+```
+
+```{r}
+ncol(counts)
+```
+
+
+> Q1. How many genes are in this dataset?
+
+**A1. 38694 genes**
+
+> Q2. How many total samples (experiments) and of those how many "control" samples are there?
+
+**A2. 8 experiments and 4 are controls**
+
+```{r}
+metadata
+```
+
+```{r}
+table(metadata$dex)
+```
+
+## Analysis
+
+Let's extract out just the "control" samples and then a separate data.frame with the "treated" samples.
+
+```{r}
+control.inds <- metadata$dex == "control"
+control.counts <- counts[,control.inds]
+```
+
+```{r}
+head(control.counts)
+```
+
+
+```{r}
+treated.counts <- counts[, metadata$dex == "treated"]
+```
+
+```{r}
+dim(treated.counts)
+```
+
+> Q3. How would you make the code in the lab sheet for either approach more robust? Is there a function that could help here?
+
+**A3. Use rowMeans**
+
+>Q4. Follow the same procedure for the treated samples (i.e. calculate the mean per gene across drug treated samples and assign to a labeled vector called treated.mean)
+
+**A4. See below**
+
+```{r}
+control.means <- rowMeans(control.counts)
+treated.means <-rowMeans(treated.counts)
+
+meancounts <- data.frame(control.means, treated.means)
+head(meancounts)
+```
+
+```{r}
+plot(meancounts)
+```
+
+> Q5a. Create a scatter plot showing the mean of the treated samples against the mean of the control samples. Your plot should look something like the following.
+
+**A5a. See below**
+
+```{r}
+plot(meancounts, log="xy")
+```
+
+
+> Q5b.You could also use the ggplot2 package to make this figure producing the plot below. What geom_?() function would you use for this plot?
+
+**A5b. See below**
+
+```{r}
+library(ggplot2)
+
+ggplot(meancounts)+
+  aes(control.means, treated.means) +
+  geom_point(alpha=0.2)
+```
+
+> Q6. Try plotting both axes on a log scale
+
+**A6. See below**
+
+```{r}
+ggplot(meancounts)+
+  aes(log(control.means), log(treated.means)) +
+  geom_point(alpha=0.2)
+```
+
+We often use the metric of "fold-change" this is just the log fraction of treated/control
+
+```{r}
+log2(20/20)
+```
+
+```{r}
+log2(40/20)
+```
+
+```{r}
+log2(10/20)
+```
+
+```{r}
+log2(40/10)
+```
+
+```{r}
+meancounts$log2fc <- log2(meancounts$treated.means/meancounts$control.means)
+```
+
+```{r}
+head(meancounts)
+head(meancounts$log2fc) 
+```
+
+The odd NaN and -Inf values in here are all due to the zero count genes that we need to remove before doing any real analysis - as we can't say anything about them anyway (we have no data for them!)
+
+```{r}
+to.keep <- rowSums(meancounts [,1:2]) > 10
+mycounts <- meancounts[to.keep,]
+```
+
+> Q. How many genes do we have left after this filter?
+
+```{r}
+nrow(mycounts)
+```
+
+A. 16490 genes
+
+> Q8. How many genes are "upregulated" with a log2fc >= +2
+
+**A8. 127**
+
+```{r}
+sum(mycounts$log2fc >= +2)
+```
+
+A. 127 genes
+
+>Q9. How many genes are "downregulated" with a log2fc >= -2
+
+```{r}
+sum(mycounts$log2fc <= -2)
+```
+
+**A9. 142**
+
+>Q10. Do you trust these results? Why or why not?
+
+**A10. No, there's no statistics to show significance**
+
+
+## DESeq analysis
+
+Okay let's do this properly and put some stats behind the numbers...
+
+```{r, message=F}
+library(DESeq2)
+```
+
+For DESeq we need to supply 3 things in a very specific data structure: 
+
+- countData (our counts)
+- colData (our metadata)
+- design (the setup of our experiments)
+
+```{r, warning=F}
+dds <- DESeqDataSetFromMatrix(countData = counts, colData = metadata, design = ~dex)
+```
+
+```{r}
+dds <- DESeq(dds)
+```
+
+```{r}
+res <- results(dds)
+head(res)
+```
+
+## Save our results
+
+```{r}
+write.csv(res, file="my_results.csv")
+```
+
+## Summary results figure
+
+A common summary figure combines log2 fold changes with adjusted P-values and is called a Volcano plot: 
+
+```{r}
+
+ggplot(res)+
+  aes(log2FoldChange, -log(padj))+
+  geom_point() + 
+  geom_vline(xintercept = c(+2,-2), col="red") + 
+  geom_hline(yintercept = -log(0.05), col = "red")
+  
+
+```
+
+Let's add some color
+
+```{r}
+my_cols <- rep("gray", nrow(res))
+my_cols[res$log2FoldChange >=2] <- "cyan"
+my_cols[res$log2FoldChange <=-2] <- "darkred"
+my_cols[res$padj > 0.05] <- "gray"
+
+ggplot(res)+
+  aes(log2FoldChange, -log(padj))+
+  geom_point(col=my_cols) + 
+  geom_vline(xintercept = c(+2,-2), col="red") + 
+  geom_hline(yintercept = -log(0.05), col = "red")
+
+```
+
+
+##Adding annotation data
+
+```{r}
+library("AnnotationDbi")
+library("org.Hs.eg.db")
+```
+
+```{r}
+columns(org.Hs.eg.db)
+```
+
+> Q11. Run the mapIds() function two more times to add the Entrez ID and UniProt accession and GENENAME as new columns called res$entrez, res$uniprot and res$genename.
+
+**A11. See below**
+
+```{r}
+res$symbol < mapIds(org.Hs.eg.db, keys=rownames(res), keytype = "ENSEMBL", column = "SYMBOL")
+res$genename <- mapIds(org.Hs.eg.db, keys=rownames(res), keytype = "ENSEMBL", column = "GENENAME")
+res$entrez <- mapIds(org.Hs.eg.db, keys=rownames(res), keytype = "ENSEMBL", column = "ENTREZID")
+```
+
+```{r}
+head(res)
+```
+
+```{r}
+write.csv(res, file="my_results_annotated.csv")
+```
+

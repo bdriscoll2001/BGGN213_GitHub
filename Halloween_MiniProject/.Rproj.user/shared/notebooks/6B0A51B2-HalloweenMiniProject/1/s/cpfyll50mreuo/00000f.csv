@@ -1,0 +1,5 @@
+"0","# Step 3: Project data onto the top 2 eigenvectors"
+"0","scores <- as.matrix(m) %*% eigenvec[, 1:2]"
+"0",""
+"0","# Set some colnames for easier plotting"
+"0","colnames(scores) <- c(""PC1"", ""PC2"")"

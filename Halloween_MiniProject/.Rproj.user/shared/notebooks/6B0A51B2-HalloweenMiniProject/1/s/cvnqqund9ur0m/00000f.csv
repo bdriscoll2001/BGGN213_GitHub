@@ -1,0 +1,6 @@
+"0","ans <- t.test(chococandies, fruitycandies)"
+"0","round(ans$p.value, 10)"
+"1","[1]"
+"1"," 2.87e-08"
+"1","
+"

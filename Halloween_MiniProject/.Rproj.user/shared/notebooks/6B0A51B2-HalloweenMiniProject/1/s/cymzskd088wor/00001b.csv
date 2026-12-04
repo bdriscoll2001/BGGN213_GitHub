@@ -1,0 +1,4 @@
+"0","p + geom_text_repel(size=3.3, col=my_cols, max.overlaps = 6)  + "
+"0","  theme(legend.position = ""none"") +"
+"0","  labs(title=""Halloween Candy PCA Space Map"","
+"0","       subtitle=""Colored by type: chocolate bar (dark brown), chocolate other (light brown), fruity (red), caramel (tan), peanut (yellow), other (black)"", caption = ""Data from 538"")"

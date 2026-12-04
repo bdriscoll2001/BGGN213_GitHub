@@ -1,0 +1,7 @@
+"0","aln_file <- list.files(model_dir, pattern="".a3m"", full.names=T)"
+"0",""
+"0","aln <- read.fasta(aln_file, to.upper = T)"
+"1","[1]"
+"1"," "" ** Duplicated sequence id's: 101 **"""
+"1","
+"

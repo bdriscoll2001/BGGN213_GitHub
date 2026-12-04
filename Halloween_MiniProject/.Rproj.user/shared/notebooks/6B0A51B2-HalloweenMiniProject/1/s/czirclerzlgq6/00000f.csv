@@ -1,0 +1,3 @@
+"0","# Read a mystery 3D dataset - what could it be?"
+"0","m <- read.csv(""mystery.csv"")"
+"0","head(m)"

@@ -1,0 +1,5 @@
+"0","res$symbol < mapIds(org.Hs.eg.db, keys=rownames(res), keytype = ""ENSEMBL"", column = ""SYMBOL"")"
+"1","logical(0)
+"
+"0","res$genename <- mapIds(org.Hs.eg.db, keys=rownames(res), keytype = ""ENSEMBL"", column = ""GENENAME"")"
+"0","res$entrez <- mapIds(org.Hs.eg.db, keys=rownames(res), keytype = ""ENSEMBL"", column = ""ENTREZID"")"

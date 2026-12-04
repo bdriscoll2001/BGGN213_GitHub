@@ -1,0 +1,6 @@
+"0","ggplot(p$x) +"
+"0","  aes(PC1, PC2) +"
+"0","  geom_point(size=2, col=""steelblue"", alpha=0.5) +"
+"0","  labs(title=""Mystery dataset: PCA projection"","
+"0","       subtitle=""3D structure recovered in 2D"") +"
+"0","  theme_bw()"

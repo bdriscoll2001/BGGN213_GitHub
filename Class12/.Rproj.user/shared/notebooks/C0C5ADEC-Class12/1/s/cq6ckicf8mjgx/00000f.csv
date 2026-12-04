@@ -1,0 +1,2 @@
+"0","to.keep <- rowSums(meancounts [,1:2]) > 10"
+"0","mycounts <- meancounts[to.keep,]"

@@ -1,0 +1,5 @@
+"0","control.means <- rowMeans(control.counts)"
+"0","treated.means <-rowMeans(treated.counts)"
+"0",""
+"0","meancounts <- data.frame(control.means, treated.means)"
+"0","head(meancounts)"
