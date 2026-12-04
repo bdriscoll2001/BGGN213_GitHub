@@ -1,0 +1,7 @@
+"0","pdb <- read.pdb(""4q21"")"
+"1","  Note: Accessing on-line PDB file
+"
+"0","#view.pdb(pdb)"
+"0",""
+"0","cm <- cmap(pdb)"
+"0","plot.cmap(cm, left=T)"

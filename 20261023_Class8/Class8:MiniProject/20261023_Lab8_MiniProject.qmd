@@ -1,0 +1,225 @@
+---
+title: "Lab8:MiniProject"
+author: "Bellana Driscoll: 200477752"
+format: pdf
+---
+
+```{r}
+# Save your input data file into your Project directory
+fna.data <- "WisconsinCancer.csv"
+
+# Complete the following code to input the data and store as wisc.df
+wisc.df <- read.csv(fna.data, row.names=1)
+head(wisc.df, 4)
+```
+
+To make sure we don't accidentally include the first column (which shows the analysis already completed), we can create a new data frame that omits it:
+
+
+```{r}
+wisc.data <- wisc.df[,-1]
+
+#Keep the diagnosis vector for later
+diagnosis <- wisc.df[, 1]
+
+```
+
+
+## Exploratory Data Analysis
+
+>Q1. How many observations are in this dataset?
+
+```{r}
+nrow(wisc.data)
+```
+
+**A1. 569**
+
+>Q2. How many of the observations have a malignant diagnosis?
+
+```{r}
+table(wisc.df$diagnosis)
+```
+
+**A2. 212**
+
+>Q3. How many variables/features in the data are suffixed with _mean?
+
+```{r}
+wisc.columnnames <- colnames(wisc.data)
+grep("_mean", wisc.columnnames, value=TRUE)
+```
+
+**A3. 10**
+
+## Principal Component Analysis
+
+We need to scale our data for PC and we can do this by setting the scale=TRUE input argument
+
+Check first mean and SD of the features to determine if data should be scaled.
+```{r}
+# Check column means and standard deviations
+colMeans(wisc.data)
+apply(wisc.data,2,sd)
+```
+
+Execute PCA with `prcomp` function on the wisc.data and assign output model to wisc.pr
+
+```{r}
+wisc.pr <- prcomp(wisc.data, scale=TRUE)
+```
+
+Insepct a summary of the results with the `summary()` function
+
+```{r}
+summary(wisc.pr)
+```
+
+>Q4. From your results, what prportion of the original variance is captured by the first principal component (PC1)?
+
+**A4. 0.4427**
+
+>Q5. How many principal components (PCs) are required to describe at least 70% of the original variance in the data?
+
+**A5. 3 PCs are required**
+
+>Q6. How many principal components (PCs) are required to describe at least 90% of the original variance in the data?
+
+**A6. 7 PCs are required**
+
+# Interpreting PCA Results
+
+Create a biplot of the wisc.pr using the `biplot()` function
+
+```{r}
+biplot(wisc.pr)
+```
+
+>Q7. What stands out to you about this plot? Is it easy or difficult to understand? Why?
+
+**A7. It's extremely difficult to understand, too many labels, too many points, everything is a bit muddy so no data is actually able to stand out at all**
+
+Let's clean it up: 
+
+```{r}
+# Scatter plot observations by components 1 and 2
+library(ggplot2)
+ggplot(wisc.pr$x) +
+aes(PC1, PC2, col=diagnosis) +
+geom_point()
+```
+
+>Q8. Generate a similar plot for principal components 1 and 3. What do you notice about these plots?
+
+```{r}
+# Repeat for components 1 and 3
+ggplot(wisc.pr$x) +
+aes(PC1, PC3, col=diagnosis) +
+geom_point()
+```
+
+**A8. In the PC1 vs PC3 plot I noticed that the two clusters are further away from each other (and from the mean, which is 0 in these plots) than in the PC1 vs PC2 plot**
+
+# Communicating PCA Results
+
+> Q9. For the first principal component, what is the component of the loading vector (i.e. wisc.pr$rotation[,1]) for the feature concave.points_mean? This tells us how much this original feature contributes to the first PC. Are there any features with larger contributions than this one?
+
+```{r}
+# The value for concave.points_mean on PC1
+wisc.pr$rotation["concave.points_mean", 1]
+```
+
+```{r}
+# All PC1 loadings, ranked by size (absolute value)
+sort(abs(wisc.pr$rotation[, 1]), decreasing = TRUE)
+```
+
+**A9. The loading value for concave.points_mean is -0.2608538 and it is the largest contributing feature**
+
+## Hierarchical Clustering
+
+# Results of hierarchical clustering
+
+Regular hierarchical clustering on the original data is not really helpful...
+
+```{r}
+d <- dist(scale(wisc.data))
+wisc.hc <- hclust(d)
+plot(wisc.hc)
+abline(h=19, col="red", lty=2)
+```
+
+> Q10. Using the `plot()` and `abline()` functions, what is the height at which the clustering model has 4 clusters?
+
+**A10. At height h=19, the red line cuts the model at 4 clusters**
+
+*Q11 skip*
+
+> Q12. How well does the newly created model with four clusters separate out the two diagnoses?
+
+**A12. Poorly, the tree does not give me much and there is no information about the two groups**
+
+## Combining Methods
+
+# Clustering on PCA Results
+
+Why might this help? PCA focuses on the directions of greatest variance, which potentially gives the
+clustering algorithm a cleaner signal to work with.
+
+```{r}
+d <- dist(wisc.pr$x[,1:2])
+wisc.pr.hclust <- hclust(d, method="ward.D2")
+plot(wisc.pr.hclust, labels=F)
+```
+
+```{r}
+grps <- cutree(wisc.pr.hclust, k=2)
+table(grps)
+```
+
+> Q13. How well does the newly created hclust model with two clusters separate out the two "M" and "B" diagnoses?
+
+**A13. This is indicating that our groups are pretty aligned with the previously determined B and M diagnoses**
+
+> Q14. How well do the hierarchical clustering models you created in the previous sections (i.e. without first doing PCA) do in terms of separating the diagnoses? Again, use the table() function to compare the output of each model(wisc.hclust.clusters and wisc.pr.hclust.clusters) with the vector containing the actual diagnoses.
+
+```{r}
+table(grps, diagnosis)
+```
+
+**A14. It's not perfect: True positives = 177; False positives = 18; True negatives = 339; False negatives = 35**
+
+**Sensitivity = TP/(TP+FN)=177/(177+35)=177/212=0.83 or 83%**
+
+**Specificity = TN/(TN+FP)=339/(339+18)=339/357=0.95 or 95%**
+
+```{r}
+ggplot(wisc.pr$x) +
+aes(PC1, PC2) +
+geom_point(col=grps)
+```
+
+# Prediction
+
+We will use the `predict()` function to take our PCA model and new cancer cell data and project that data onto our PCA space
+
+```{r}
+#url <- "new_samples.csv"
+url <- "https://tinyurl.com/new-samples-CSV"
+new <- read.csv(url)
+npc <-predict(wisc.pr, newdata=new)
+npc
+```
+
+```{r}
+plot(wisc.pr$x[,1:2], col=grps)
+points(npc[,1], npc[,2], col="blue", pch=16, cex=3)
+text(npc[,1], npc[,2], c(1,2), col="white")
+```
+
+> Q16. Which of these new patients should we prioritize for follow up based on your results? 
+
+**A16. We should prioritize patient 2. After projecting the new patients onto our PCA space, patient 2 falls within the black cluster, which is the malignant cluster. Patient 1 falls within the red cluster, which is mostly benign, so it is a lower priority for follow-up.**
+
+
+

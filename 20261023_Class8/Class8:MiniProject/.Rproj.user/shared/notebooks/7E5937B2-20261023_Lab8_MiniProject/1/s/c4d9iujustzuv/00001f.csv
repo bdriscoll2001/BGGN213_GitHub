@@ -1,0 +1,3 @@
+"0","d <- dist(scale(wisc.data))"
+"0","wisc.hc <- hclust(d)"
+"0","plot(wisc.hc)"

@@ -1,0 +1,144 @@
+---
+title: "Class9: Structural Bioinformatics (pt1)"
+author: "Bellana Driscoll"
+format: pdf
+---
+
+## Background
+
+The [PDB database](https://www.rcsb.org/) is the main repository of bimomolecular data: 
+
+We can "scrape" the PDB statistics data from https://www.rcsb.org/statistics/summary with the **datapasta** package. 
+
+```{r, echo=FALSE}
+pdb <- data.frame(
+  stringsAsFactors = FALSE,
+       check.names = FALSE,
+           Molecular.Type = c("Protein (only)",
+                              "Protein/Oligosaccharide","Protein/NA",
+                              "Nucleic acid (only)","Other","Oligosaccharide (only)",
+                              "Total"),
+         Xray = c(184948, 10729, 9345, 3222, 178, 11, 208433),
+                EM = c(25926, 4048, 7539, 347, 27, 1, 37888),
+               NMR = c(12907, 34, 288, 1599, 35, 6, 14869),
+       Integrative = c(365L, 8L, 27L, 3L, 4L, 0L, 407L),
+  Multiple.methods = c(232L, 11L, 8L, 15L, 0L, 1L, 267L),
+           Neutron = c(86L, 1L, 0L, 3L, 0L, 0L, 90L),
+             Other = c(32L, 0L, 0L, 1L, 0L, 4L, 37L),
+             Total = c(224496, 14831, 17207, 5190, 244, 23, 261991)
+       )
+```
+
+```{r}
+pdb
+```
+
+> Q1. What percentage of structures in the PDB are solved by X-Ray and Electron Microscopy 
+
+```{r}
+total.ind <- pdb$Molecular.Type == "Total"
+n.xray <- pdb$Xray[total.ind]
+n.em <- pdb$EM[total.ind]
+n.total <-pdb$Total[total.ind]
+
+round(n.xray/n.total * 100,2)
+round(n.em/n.total * 100,2)
+```
+
+**A1. 79.59% are solved by X-Ray and 14.46% are solved by EM**
+
+> Q2. What percent of structures in the PDB are protein
+
+```{r}
+total.all <- pdb$Total[total.ind]
+protein.ind <- pdb$Molecular.Type == "Protein (only)"
+protein.only <- pdb$Total[protein.ind]
+
+round(protein.only/total.all *100, 2)
+
+```
+
+> Q3. What percent of known protein sequences have a known protein structure 
+
+```{r}
+round(224496/149430635 * 100, 2)
+```
+
+**A3. 0.15%**
+
+## Mol-star viewer
+
+An image form Mol-star of HIV-protease (or HIV-PR)
+
+![HIV-PR is a homo-dimer with two chains](1HSG.png)
+
+![The catalytic ASP25 residues and all important active sites interaction with water, inhibitor present](1HSGwater.png)
+
+![Surface display showing active site cavity](1HSGmolsurface.png)
+
+## Reading structural data in R
+
+We can use **bio3d package** to work with structural data in R: 
+
+```{r}
+library(bio3d)
+
+hiv <- read.pdb("1hsg")
+hiv
+```
+
+```{r}
+head(hiv$atom)
+```
+
+```{r}
+pdbseq(hiv)
+```
+
+```{r}
+library(bio3dview)
+
+# view.pdb(hiv)
+```
+
+
+
+```{r}
+library(bio3dview)
+
+asp <- atom.select(hiv, resno=25)
+
+# view.pdb(hiv,highlight=asp, highlight.style="spacefill")
+```
+
+## Predict protein dynamics 
+
+Let's predict the internal dynamics nad flexibility of ADK:
+
+```{r}
+adk <- read.pdb("6s36")
+adk
+```
+
+```{r}
+m <- nma(adk)
+plot(m)
+```
+
+```{r}
+# view.nma(m)
+```
+
+```{r}
+ mktrj(m, file="adk_dynamics.pdb")
+```
+
+
+
+
+
+
+
+
+
+

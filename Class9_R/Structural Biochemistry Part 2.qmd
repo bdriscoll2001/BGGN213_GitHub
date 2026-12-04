@@ -1,0 +1,88 @@
+---
+title: "Structural Biochemisty: Part 2 Comparative Structure"
+author: "Bellana Driscoll: 200477752"
+format: pdf
+---
+
+## Background
+
+Here we will perform PCA of protein structural data from the PDB
+
+## Setup
+
+Load up the packages we will use
+
+```{r, message=FALSE}
+library(bio3d)
+library(ggplot2)
+library(msa)
+```
+
+## Getting a sequence
+
+We will start with a single sequence ID
+
+```{r}
+id <- "1ake_A"
+aa <- get.seq(id)
+```
+```{r}
+aa
+```
+
+```{r}
+# Blast or hmmer search 
+#b <- blast.pdb(aa)
+#hits <- plot(b)
+```
+
+```{r}
+hits <- NULL
+hits$pdb.id <- c('1AKE_A','6S36_A','6RZE_A','3HPR_A','1E4V_A','5EJE_A','1E4Y_A','3X2S_A','6HAP_A','6HAM_A','4K46_A','3GMT_A','4PZL_A')
+```
+
+```{r}
+# Download related PDB files
+files <- get.pdb(hits$pdb.id, path="pdbs", split=TRUE, gzip=TRUE)
+```
+
+
+```{r}
+pdbs <- pdbaln(files, fit=T, exefile="msa")
+```
+
+```{r}
+library(bio3dview)
+```
+
+```{r}
+#view.pdbs(pdbs)
+```
+
+```{r}
+pc.xray <- pca(pdbs)
+plot(pc.xray)
+```
+
+```{r}
+plot(pc.xray, 1:2)
+```
+
+```{r}
+#view.pca(pc.xray)
+```
+
+Write a little movie (called a trajectory) for viewing in Mol-star
+
+```{r}
+mktrj(pc.xray, file="pca_result.pdb")
+```
+
+```{r}
+pdb <- read.pdb("4q21")
+#view.pdb(pdb)
+
+cm <- cmap(pdb)
+plot.cmap(cm, left=T)
+```
+

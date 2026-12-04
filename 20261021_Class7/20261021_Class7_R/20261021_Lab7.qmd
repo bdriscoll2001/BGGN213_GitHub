@@ -1,0 +1,271 @@
+---
+title: "Lab7"
+author: "Bellana Driscoll: 200477752"
+format: pdf
+---
+
+## Background
+
+Today we explore some unsupervised machine learning techniques that are very popular in bioinformatics, including clustering and dimentionality reduction methods. 
+
+## K-means clustering
+
+The main function in "base R" for K-means is called `kmeans()`. 
+
+Before going deep let's make up some data to cluster where we know what the anser should be. For this we can use the `rnorm()`.
+
+```{r}
+rnorm(10)
+```
+
+```{r}
+hist(rnorm(10000))
+```
+
+> Q. Return 30 numbers centered at +3 and another 30 centered at -3
+
+```{r}
+x <- c(rnorm(30, mean=3),
+       rnorm(30, mean=-3))
+x
+```
+
+```{r}
+z <- cbind(x=x, y=rev(x))
+head(z)
+```
+
+```{r}
+plot(z)
+```
+
+Reminder on how to find out what you need for a new function: 
+
+```{r}
+?kmeans()
+```
+
+Now let's use it: 
+
+```{r}
+k <- kmeans(z, centers=2)
+k
+```
+
+This list of "available components" is saved and you can access via k$[wvr component you want]
+
+> Q. How do you get at the main clustering result (i.e. the "clustering vector")
+
+```{r}
+k$cluster
+```
+
+> Q. Make a results figure showing our data colored by cluster membership. Bonus: add cluster centers in a different color. 
+
+```{r}
+plot(z, col=k$cluster)
+points(k$centers, col=4, pch=16, cex=1.5)
+```
+
+Run kmeans() again and cluster into 4 groups and show the results in a figure like above. 
+
+```{r}
+k2 <- kmeans(z, centers=4)
+plot(z, col=k2$cluster)
+points(k2$centers, col=7, pch=16, cex=1.5)
+```
+
+>Q. Run `kmeans()` with different values of centers between 1 and 10
+
+```{r}
+ans <- NULL
+#null just means the variable exists but there's nothing in it
+
+for (i in 1:10){
+  #cat(i, "\n")
+  k <- kmeans(z, centers=i)
+  ans <- c(ans, k$tot.withinss)
+}
+```
+
+```{r}
+ans
+```
+
+```{r}
+plot(ans, type="o")
+```
+
+## Hierarchical Clustering
+
+The main function for hierarchical clustering in base R is called `hclust()`. 
+
+This function does not take our "raw" data directly, rather you must provide it with a "distance matrix" computed from your data. 
+
+```{r}
+d <- dist(z)
+hc <- hclust(d)
+hc
+```
+
+There is a specific plot method for hc results:
+
+```{r}
+plot(hc)
+abline(h=8, col="red")
+```
+
+We can "cut" our tree at a given heigh to yield groupings (i.e. clusters). In R we do this we `cutree()`.
+
+```{r}
+cutree(hc, h=8)
+```
+
+We can also run cutree() with k=2 instead of a given h=height value 
+
+```{r}
+grps <- cutree (hc, k=2)
+grps
+```
+
+> Q. Make a results figure of our data z colored by our Hierarchical Clustering results. 
+
+```{r}
+plot(z, col=grps)
+```
+
+## Principal Component Analysis
+
+Here we play with some data on the unhealthy eating habits of people from the UK. 
+
+# Data import
+
+This is copied from the lab on the coursewebsite but edited with the `row.names=1` bit
+
+```{r}
+url <- "https://tinyurl.com/UK-foods"
+x <- read.csv(url, row.names=1)
+x
+```
+
+```{r}
+barplot(as.matrix(x), beside=TRUE, col=rainbow(nrow(x)))
+```
+
+A plot that is useful is the pairs plot (for pairwise comparisons):
+
+```{r}
+pairs(x, col=rainbow(nrow(x)), pch=16)
+```
+
+```{r}
+library(pheatmap)
+pheatmap(as.matrix(x))
+```
+
+These are all kinda bad, finding relationships in our data is difficult and we need something better
+
+# PCA to the rescue
+
+The main function in base R is called `prcomp()`.
+
+For this function we will want to take the transpose of our data so we analyze the foods. 
+
+```{r}
+#t(x) makes the foods the columns insteead of the countries
+pca <- prcomp(t(x))
+```
+
+We can see how well our PCs are doing: 
+
+```{r}
+summary(pca)
+```
+
+Because the proportion of variance is almost 100% within the first 2 PCs means that nearly all the variance in this dataset can be captured on only two axes. 
+
+Let's graph it, calling ggplot
+
+```{r}
+library(ggplot2)
+```
+
+Our main PC plot results figure: 
+
+```{r}
+ggplot(pca$x)+
+  aes(PC1, PC2)+
+  geom_point(col=c("orange", "red", "blue", "darkgreen"))
+```
+
+The final plot is called a loadings plot: how the original variables contribute to the PC1. 
+
+```{r}
+ggplot(pca$rotation)+
+  aes(PC1, row.names(pca$rotation))+
+  geom_col()
+```
+
+> Q7.  Complete the code below to generate a plot of PC1 vs PC2. The second line adds text labels over the data points.
+
+```{r}
+# Create a data frame for plotting
+df <- as.data.frame(pca$x)
+df$Country <- rownames(df)
+
+# Plot PC1 vs PC2 with ggplot
+ggplot(pca$x) +
+  aes(x = PC1, y = PC2, label = rownames(pca$x)) +
+  geom_point(size = 3) +
+  geom_text(vjust = -0.5) +
+  xlim(-270, 500) +
+  xlab("PC1") +
+  ylab("PC2") +
+  theme_bw()
+```
+
+> Q8. Customize your plot so that the colors of the country names match the colors in our UK and Ireland map and table at start of this document.
+
+
+```{r}
+country.colors <-c("Wales"="red", "England" ="orange", "Scotland"="blue", "N.Ireland"="darkgreen")
+
+ggplot(pca$x) +
+  aes(x = PC1, y = PC2, label = rownames(pca$x)) +
+  geom_point(size = 3) +
+  geom_text(vjust = -0.5, col=country.colors) +
+  xlim(-270, 500) +
+  xlab("PC1") +
+  ylab("PC2") +
+  theme_bw()
+```
+
+Loadingplot for PC1: 
+
+```{r}
+## Lets focus on PC1 as it accounts for > 90% of variance 
+ggplot(pca$rotation) +
+  aes(x = PC1, 
+      y = reorder(rownames(pca$rotation), PC1)) +
+  geom_col(fill = "steelblue") +
+  xlab("PC1 Loading Score") +
+  ylab("") +
+  theme_bw() +
+  theme(axis.text.y = element_text(size = 9))
+```
+
+> Q9. Generate a similar loadings plot for PC2. What 2 food groups feature prominently and what does PC2 mainly tell us about?
+
+```{r}
+ggplot(pca$rotation) +
+  aes(x = PC2, 
+      y = reorder(rownames(pca$rotation), PC2)) +
+  geom_col(fill = "steelblue") +
+  xlab("PC2 Loading Score") +
+  ylab("") +
+  theme_bw() +
+  theme(axis.text.y = element_text(size = 9))
+```
+
+The two food groups that feature prominently are Fresh potatoes and soft drinks. PC2 mainly tells us about the contrast between these two groups. 
+

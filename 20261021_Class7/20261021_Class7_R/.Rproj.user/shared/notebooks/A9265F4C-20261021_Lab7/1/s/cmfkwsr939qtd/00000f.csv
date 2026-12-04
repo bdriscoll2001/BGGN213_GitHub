@@ -1,0 +1,8 @@
+"0","ans <- NULL"
+"0","#null just means the variable exists but there's nothing in it"
+"0",""
+"0","for (i in 1:10){"
+"0","  #cat(i, ""\n"")"
+"0","  k <- kmeans(z, centers=i)"
+"0","  ans <- c(ans, k$tot.withinss)"
+"0","}"

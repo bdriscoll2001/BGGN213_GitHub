@@ -1,0 +1,2 @@
+"0","#t(x) makes the foods the columns insteead of the countries"
+"0","pca <- prcomp(t(x))"

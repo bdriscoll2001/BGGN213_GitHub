@@ -1,0 +1,2 @@
+"0","k2 <- kmeans(z, centers=4)"
+"0","plot(z, col=k2$cluster)"
