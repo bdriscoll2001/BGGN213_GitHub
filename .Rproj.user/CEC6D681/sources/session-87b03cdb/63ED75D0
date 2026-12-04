@@ -3,7 +3,7 @@
     "path": "~/Desktop/PhD/Courses/BGGN213/BGGN213_GitHub/README.md",
     "project_path": "README.md",
     "type": "markdown",
-    "hash": "2390082654",
+    "hash": "0",
     "contents": "",
     "dirty": false,
     "created": 1796422419426.0,
@@ -12,15 +12,15 @@
     "properties": {
         "source_window_id": "",
         "Source": "Source",
-        "cursorPosition": "18,46",
-        "scrollLine": "9"
+        "cursorPosition": "2,0",
+        "scrollLine": "0"
     },
     "folds": "",
-    "lastKnownWriteTime": 1796427056,
+    "lastKnownWriteTime": 1796427296,
     "encoding": "UTF-8",
     "collab_server": "",
     "source_window": "",
-    "last_content_update": 1796427056336,
+    "last_content_update": 1796427296497,
     "read_only": false,
     "read_only_alternatives": []
 }
