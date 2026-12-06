@@ -18,4 +18,12 @@ Class 11: [AlphaFold](Class11AlphaFold/Class11_AlphaFold)
 
 Class 12: [Transcriptomics](Class12/Class12)
 
+|
+|
+|
+
+Class 17: [Genome Informatics/High Throughput Sequencing](HWLab17/Driscoll_HW17)
+
+Class 19: [Pertussis Mini Project](Class19_Pertussis/Class19_PertussisProject)
+
 
