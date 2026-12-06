@@ -1,0 +1,39 @@
+---
+title: "HW Lab 17"
+author: "Bellana Driscoll: 200477752"
+format: pdf
+---
+
+```{r}
+gene <- read.table("rs8067378_ENSG00000172057.6.txt", header = TRUE)
+
+```
+
+> Q13. Read this file into R and determine the sample size for each genotype and their
+corresponding median expression levels for each of these genotypes
+
+```{r}
+table(gene$geno)
+
+
+summary(gene$exp[gene$geno == "A/A"])
+summary(gene$exp[gene$geno == "A/G"])
+summary(gene$exp[gene$geno == "G/G"])
+
+
+```
+
+**A13. A/A has 108 samples with the median expression level at 31.25, A/G has 233 with the median expression level at 25.065, and G/G has 121 with the median expression level at 20.074.**
+
+>Q14. Generate a boxplot with a box per genotype, what could you infer from the relative
+expression value between A/A and G/G displayed in this plot? Does the SNP effect the
+expression of ORMDL3?
+
+```{r}
+library(ggplot2)
+ggplot(gene, aes(x = geno, y = exp, fill = geno)) +
+  geom_boxplot() +
+  labs(x = "Genotype", y = "Expression")
+```
+
+**A14. A/A has a higher relative expression to G/G (median, quartiles and range). That suggests that the G allele is associated with lower expression of ORMDL3. This means that SNP does appear to affect expression of ORMDL3.**

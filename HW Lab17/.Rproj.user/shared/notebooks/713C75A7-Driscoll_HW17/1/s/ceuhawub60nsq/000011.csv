@@ -1,0 +1,4 @@
+"0","library(ggplot2)"
+"0","ggplot(gene, aes(x = geno, y = exp, fill = geno)) +"
+"0","  geom_boxplot() +"
+"0","  labs(x = ""Genotype"", y = ""Expression"")"

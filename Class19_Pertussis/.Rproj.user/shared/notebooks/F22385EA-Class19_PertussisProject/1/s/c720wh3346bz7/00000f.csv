@@ -1,0 +1,4 @@
+"0","library(readr)"
+"0","cdc <- read_csv(""pertussis.csv"")"
+"0",""
+"0","head(cdc)"
