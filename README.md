@@ -12,7 +12,7 @@ Class 8: [Machine Learning pt.2](20261023_Class8/Class8MiniProject/20261023_Lab8
 
 Class 9: [Structural Bioinformatics](Class9_R/Class9)
 
-Class 10: [Halloween Mini Project](Halloween_MiniProject/HalloweenMiniProject)
+Class 10: [Halloween Mini Project](Halloween_MiniProject/HalloweenMiniProject.html)
 
 Class 11: [AlphaFold](Class11AlphaFold/Class11_AlphaFold)
 
